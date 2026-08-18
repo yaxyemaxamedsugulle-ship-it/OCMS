@@ -1,0 +1,133 @@
+﻿@model List<OCMS2.Models.Vehicle>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Vehicles";
+}
+
+<div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Vehicles</h1>
+        <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+            <i class="fa-solid fa-plus"></i> Add Vehicle
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden p-4">
+        <table id="vehicleTable" class="w-full text-left">
+            <thead class="bg-gray-800 text-white text-sm">
+                <tr>
+                    <th class="px-4 py-3">Plate Number</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Last Maintenance</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var v in Model)
+                {
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-700">@v.PlateNumber</td>
+                        <td class="px-4 py-3">@v.Type</td>
+                        <td class="px-4 py-3">
+                            @{
+                                var badgeColor = v.Status switch
+                                {
+                                    OCMS2.Models.VehicleStatus.Available => "bg-green-100 text-green-700",
+                                    OCMS2.Models.VehicleStatus.InUse => "bg-blue-100 text-blue-700",
+                                    OCMS2.Models.VehicleStatus.Maintenance => "bg-red-100 text-red-700",
+                                    _ => "bg-gray-100 text-gray-700"
+                                };
+                            }
+                            <span class="px-3 py-1 rounded-full text-xs font-medium @badgeColor">@v.Status</span>
+                        </td>
+                        <td class="px-4 py-3 text-gray-500">
+                            @(v.LastMaintenanceDate?.ToString("dd MMM yyyy") ?? "—")
+                        </td>
+                        <td class="px-4 py-3 text-right space-x-2">
+                            <a asp-action="Details" asp-route-id="@v.VehicleId" class="text-blue-600 hover:underline">View</a>
+                            <a asp-action="Edit" asp-route-id="@v.VehicleId" class="text-orange-600 hover:underline">Edit</a>
+                            <button type="button" class="text-red-600 hover:underline delete-btn"
+                                    data-id="@v.VehicleId" data-plate="@v.PlateNumber">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Form qarsoon oo la isticmaalo delete-ka dhabta ah -->
+<form id="deleteForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // 1. Bilaabid DataTables
+            $('#vehicleTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                language: {
+                    search: "Raadi:",
+                    paginate: { next: "Xiga", previous: "Hore" }
+                }
+            });
+
+            // 2. SweetAlert2 — Delete confirmation
+            $('.delete-btn').on('click', function () {
+                const vehicleId = $(this).data('id');
+                const plate = $(this).data('plate');
+
+                Swal.fire({
+                    title: 'Ma hubtaa?',
+                    text: `Vehicle-ka "${plate}" ma rabtaa inaad tirtirto?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#f97316',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Haa, tirtir',
+                    cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = $('#deleteForm');
+                        form.attr('action', '/Vehicle/Delete/' + vehicleId);
+                        form.trigger('submit');
+                    }
+                });
+            });
+
+            // 3. SweetAlert2 — Toast marka la sameeyo Success/Error (TempData)
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({
+                        icon: 'success',
+                        title: '@TempData["SuccessMessage"]',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                    </text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({
+                        icon: 'error',
+                        title: '@TempData["ErrorMessage"]',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                    </text>
+            }
+        });
+    </script>
+}

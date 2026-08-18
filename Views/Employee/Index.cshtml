@@ -1,0 +1,112 @@
+﻿@model List<OCMS2.Models.Employee>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Employees";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Employees</h1>
+    <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+        <i class="fa-solid fa-plus"></i> Add Employee
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden p-4">
+    <table id="employeeTable" class="w-full text-left">
+        <thead class="bg-gray-800 text-white text-sm">
+            <tr>
+                <th class="px-4 py-3">Full Name</th>
+                <th class="px-4 py-3">Email</th>
+                <th class="px-4 py-3">Department</th>
+                <th class="px-4 py-3">Position</th>
+                <th class="px-4 py-3">Salary</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var e in Model)
+            {
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-700">@e.FullName</td>
+                    <td class="px-4 py-3">@e.Email</td>
+                    <td class="px-4 py-3">@e.Department</td>
+                    <td class="px-4 py-3">@e.Position</td>
+                    <td class="px-4 py-3">$@e.Salary.ToString("N2")</td>
+                    <td class="px-4 py-3">
+                        @{
+                            var badge = e.Status switch
+                            {
+                                OCMS2.Models.EmployeeStatus.Active => "bg-green-100 text-green-700",
+                                OCMS2.Models.EmployeeStatus.OnLeave => "bg-yellow-100 text-yellow-700",
+                                OCMS2.Models.EmployeeStatus.Terminated => "bg-red-100 text-red-700",
+                                _ => "bg-gray-100 text-gray-700"
+                            };
+                        }
+                        <span class="px-3 py-1 rounded-full text-xs font-medium @badge">@e.Status</span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        <a asp-action="Details" asp-route-id="@e.EmployeeId" class="text-blue-600 hover:underline">View</a>
+                        <a asp-action="Edit" asp-route-id="@e.EmployeeId" class="text-orange-600 hover:underline">Edit</a>
+                        <button type="button" class="text-red-600 hover:underline delete-btn"
+                                data-id="@e.EmployeeId" data-name="@e.FullName">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#employeeTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                language: { search: "Raadi:", paginate: { next: "Xiga", previous: "Hore" } }
+            });
+
+            $('.delete-btn').on('click', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                Swal.fire({
+                    title: 'Ma hubtaa?',
+                    text: `Employee-ka "${name}" ma rabtaa inaad tirtirto?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#f97316',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Haa, tirtir',
+                    cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = $('#deleteForm');
+                        form.attr('action', '/Employee/Delete/' + id);
+                        form.trigger('submit');
+                    }
+                });
+            });
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({ icon: 'success', title: '@TempData["SuccessMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                    </text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({ icon: 'error', title: '@TempData["ErrorMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                    </text>
+            }
+        });
+    </script>
+}

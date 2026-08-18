@@ -1,0 +1,25 @@
+﻿@model OCMS2.Models.Employee
+
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<div class="max-w-xl">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Employee Details</h1>
+
+    <div class="bg-white rounded-xl shadow p-6 space-y-4">
+        <div><span class="text-sm text-gray-500">Full Name</span><p class="text-lg font-semibold text-gray-800">@Model.FullName</p></div>
+        <div><span class="text-sm text-gray-500">Email</span><p class="text-lg font-semibold text-gray-800">@Model.Email</p></div>
+        <div><span class="text-sm text-gray-500">Phone</span><p class="text-lg font-semibold text-gray-800">@Model.PhoneNumber</p></div>
+        <div><span class="text-sm text-gray-500">Department</span><p class="text-lg font-semibold text-gray-800">@Model.Department</p></div>
+        <div><span class="text-sm text-gray-500">Position</span><p class="text-lg font-semibold text-gray-800">@Model.Position</p></div>
+        <div><span class="text-sm text-gray-500">Salary</span><p class="text-lg font-semibold text-gray-800">$@Model.Salary.ToString("N2")</p></div>
+        <div><span class="text-sm text-gray-500">Hire Date</span><p class="text-lg font-semibold text-gray-800">@Model.HireDate.ToString("dd MMM yyyy")</p></div>
+        <div><span class="text-sm text-gray-500">Status</span><p class="text-lg font-semibold text-gray-800">@Model.Status</p></div>
+
+        <div class="pt-4 flex gap-3">
+            <a asp-action="Edit" asp-route-id="@Model.EmployeeId" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">Edit</a>
+            <a asp-action="Index" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">Back</a>
+        </div>
+    </div>
+</div>

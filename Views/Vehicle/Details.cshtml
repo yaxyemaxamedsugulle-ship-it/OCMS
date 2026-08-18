@@ -1,0 +1,33 @@
+﻿@model OCMS2.Models.Vehicle
+
+@{
+    ViewData["Title"] = "Vehicle Details";
+}
+
+<div class="p-6 max-w-xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Vehicle Details</h1>
+
+    <div class="bg-white rounded-xl shadow p-6 space-y-4">
+        <div>
+            <span class="text-sm text-gray-500">Plate Number</span>
+            <p class="text-lg font-semibold text-gray-800">@Model.PlateNumber</p>
+        </div>
+        <div>
+            <span class="text-sm text-gray-500">Type</span>
+            <p class="text-lg font-semibold text-gray-800">@Model.Type</p>
+        </div>
+        <div>
+            <span class="text-sm text-gray-500">Status</span>
+            <p class="text-lg font-semibold text-gray-800">@Model.Status</p>
+        </div>
+        <div>
+            <span class="text-sm text-gray-500">Last Maintenance</span>
+            <p class="text-lg font-semibold text-gray-800">@(Model.LastMaintenanceDate?.ToString("dd MMM yyyy") ?? "—")</p>
+        </div>
+
+        <div class="pt-4 flex gap-3">
+            <a asp-action="Edit" asp-route-id="@Model.VehicleId" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">Edit</a>
+            <a asp-action="Index" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">Back</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,110 @@
+﻿@model List<OCMS2.Models.Package>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Packages";
+}
+
+<div class="max-w-7xl mx-auto">
+
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">Packages</h1>
+            <p class="text-sm text-gray-500 mt-1">Maamul sanduuqyada (packages) ee shipment-yada</p>
+        </div>
+        <a asp-action="Create" class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Package
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <table id="packagesTable" class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+                <tr class="text-left text-gray-500">
+                    <th class="px-6 py-3 font-medium">Barcode</th>
+                    <th class="px-6 py-3 font-medium">Tracking #</th>
+                    <th class="px-6 py-3 font-medium">Description</th>
+                    <th class="px-6 py-3 font-medium">Weight</th>
+                    <th class="px-6 py-3 font-medium">Dimensions (L×W×H)</th>
+                    <th class="px-6 py-3 font-medium">Volume</th>
+                    <th class="px-6 py-3 font-medium text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-3 text-gray-900 font-medium">@p.Barcode</td>
+                            <td class="px-6 py-3 text-gray-600">@(p.Shipment?.TrackingNumber ?? "-")</td>
+                            <td class="px-6 py-3 text-gray-700">@p.Description</td>
+                            <td class="px-6 py-3 text-gray-600">@p.Weight kg</td>
+                            <td class="px-6 py-3 text-gray-600">@p.Length × @p.Width × @p.Height cm</td>
+                            <td class="px-6 py-3 text-gray-600">@p.Volume.ToString("N2") cm³</td>
+                            <td class="px-6 py-3">
+                                <div class="flex justify-end gap-2">
+                                    <a asp-action="Details" asp-route-id="@p.PackageId" class="text-gray-600 hover:text-gray-800 text-xs font-medium">View</a>
+                                    <a asp-action="Edit" asp-route-id="@p.PackageId" class="text-amber-600 hover:text-amber-800 text-xs font-medium">Edit</a>
+                                    <button type="button" onclick="confirmDelete(@p.PackageId)" class="text-red-600 hover:text-red-800 text-xs font-medium">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<form id="deleteForm" asp-action="Delete" method="post" class="hidden">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteId" />
+</form>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id) {
+            Swal.fire({
+                title: 'Ma hubtaa?',
+                text: "Package-kan waa la tirtiri doonaa!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Haa, tirtir!',
+                cancelButtonText: 'Jooji'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('deleteId').value = id;
+                    document.getElementById('deleteForm').submit();
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({
+                        icon: 'success', title: 'Guul!', text: '@TempData["SuccessMessage"]',
+                        timer: 3000, showConfirmButton: false, toast: true, position: 'top-end'
+                    });
+                    </text>
+            }
+
+            $('#packagesTable').DataTable({
+                order: [[0, 'desc']],
+                pageLength: 10,
+                language: {
+                    search: "Raadi:", lengthMenu: "Tus _MENU_ saf",
+                    info: "Tus _START_ ilaa _END_ oo ka mid ah _TOTAL_",
+                    paginate: { next: "Xiga", previous: "Hore" },
+                    emptyTable: "Weli lama abuurin package."
+                }
+            });
+        });
+    </script>
+}

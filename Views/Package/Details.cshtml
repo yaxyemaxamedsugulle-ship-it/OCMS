@@ -1,0 +1,45 @@
+﻿@model OCMS2.Models.Package
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Package Details";
+}
+
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Package Details</h1>
+        <p class="text-sm text-gray-500 mt-1">Barcode: <span class="font-medium text-orange-600">@Model.Barcode</span></p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Shipment</p>
+                <p class="text-sm font-medium text-gray-900">@Model.Shipment?.TrackingNumber</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Description</p>
+                <p class="text-sm text-gray-700">@Model.Description</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Weight</p>
+                <p class="text-sm text-gray-700">@Model.Weight kg</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Dimensions</p>
+                <p class="text-sm text-gray-700">@Model.Length × @Model.Width × @Model.Height cm</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Volume</p>
+                <p class="text-sm text-gray-700">@Model.Volume.ToString("N2") cm³</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Created</p>
+                <p class="text-sm text-gray-700">@Model.CreatedAt.ToString("dd MMM yyyy")</p>
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-gray-100">
+            <a asp-action="Index" class="text-sm text-gray-500 hover:text-gray-700">← Back to Packages</a>
+        </div>
+    </div>
+</div>

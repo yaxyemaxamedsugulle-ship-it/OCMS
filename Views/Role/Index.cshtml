@@ -1,0 +1,48 @@
+﻿@model List<Microsoft.AspNetCore.Identity.IdentityRole>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Roles";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Roles</h1>
+    <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+        <i class="fa-solid fa-plus"></i> Add Role
+    </a>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="bg-red-100 text-red-700 px-4 py-3 rounded-lg mb-4">@TempData["ErrorMessage"]</div>
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="bg-green-100 text-green-700 px-4 py-3 rounded-lg mb-4">@TempData["SuccessMessage"]</div>
+}
+
+<div class="bg-white rounded-xl shadow overflow-hidden p-4">
+    <table class="w-full text-left">
+        <thead class="bg-gray-800 text-white text-sm">
+            <tr>
+                <th class="px-4 py-3">Role Name</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var r in Model)
+            {
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-700">@r.Name</td>
+                    <td class="px-4 py-3 text-right">
+                        <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="inline"
+                              onsubmit="return confirm('Ma hubtaa inaad tirtirto role-kan?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="text-red-600 hover:underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,95 @@
+﻿@model List<OCMS2.Models.Notification>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Notifications</h1>
+    <button id="markAllBtn" class="text-sm px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+        Calaamadi dhammaan sida la akhriyay
+    </button>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden divide-y divide-gray-100" id="notifList">
+    @if (!Model.Any())
+    {
+        <div class="p-10 text-center text-gray-400">
+            <i class="fa-regular fa-bell-slash text-4xl mb-3"></i>
+            <p>Ma jiraan notifications</p>
+        </div>
+    }
+    @foreach (var n in Model)
+    {
+        var icon = n.Type switch
+        {
+            "Success" => "fa-circle-check text-green-500",
+            "Warning" => "fa-triangle-exclamation text-amber-500",
+            "Danger" => "fa-circle-xmark text-red-500",
+            _ => "fa-circle-info text-blue-500"
+        };
+
+        <div class="notif-item flex items-start gap-4 p-4 @(n.IsRead ? "bg-white" : "bg-blue-50") hover:bg-gray-50" data-id="@n.NotificationId">
+            <i class="fa-solid @icon text-xl mt-1"></i>
+            <div class="flex-1">
+                <p class="font-semibold text-gray-800">@n.Title</p>
+                <p class="text-sm text-gray-600">@n.Message</p>
+                <p class="text-xs text-gray-400 mt-1">@n.CreatedAt.ToString("dd MMM yyyy, HH:mm")</p>
+                @if (!string.IsNullOrEmpty(n.Link))
+                {
+                    <a href="@n.Link" class="text-xs text-blue-600 hover:underline">Fiiri →</a>
+                }
+            </div>
+            <div class="flex flex-col gap-2">
+                @if (!n.IsRead)
+                {
+                    <button class="markReadBtn text-xs text-blue-600 hover:underline" data-id="@n.NotificationId">Akhriyay</button>
+                }
+                <button class="deleteBtn text-xs text-red-500 hover:underline" data-id="@n.NotificationId">Tirtir</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.markReadBtn').click(function () {
+                const id = $(this).data('id');
+                const $item = $(this).closest('.notif-item');
+                $.post('/Notification/MarkAsRead', { id: id }, function (res) {
+                    if (res.success) {
+                        $item.removeClass('bg-blue-50').addClass('bg-white');
+                        $item.find('.markReadBtn').remove();
+                    }
+                });
+            });
+
+            $('#markAllBtn').click(function () {
+                $.post('/Notification/MarkAllAsRead', function (res) {
+                    if (res.success) location.reload();
+                });
+            });
+
+            $('.deleteBtn').click(function () {
+                const id = $(this).data('id');
+                const $item = $(this).closest('.notif-item');
+                Swal.fire({
+                    title: 'Ma hubtaa?',
+                    text: 'Notification-kan waa la tirtiri doonaa',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Haa, tirtir',
+                    cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post('/Notification/Delete', { id: id }, function (res) {
+                            if (res.success) $item.fadeOut(300, function () { $(this).remove(); });
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

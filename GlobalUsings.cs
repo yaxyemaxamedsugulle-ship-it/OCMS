@@ -1,0 +1,1 @@
+﻿global using OCMS2.Models;

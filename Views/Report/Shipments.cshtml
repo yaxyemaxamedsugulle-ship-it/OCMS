@@ -1,0 +1,82 @@
+﻿@model List<OCMS2.Models.Shipment>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Shipment Report";
+}
+
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Shipment Report</h1>
+        <div class="flex gap-2">
+            <button onclick="exportTableToExcel('reportTable', 'ShipmentReport')" class="bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-2 rounded-lg">
+                <i class="fa-solid fa-file-excel"></i> Excel
+            </button>
+            <button onclick="window.print()" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-2 rounded-lg">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+            </button>
+        </div>
+    </div>
+
+    <form method="get" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4 flex gap-3 items-end flex-wrap">
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">From</label>
+            <input type="date" name="from" value="@ViewBag.From" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">To</label>
+            <input type="date" name="to" value="@ViewBag.To" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Status</label>
+            <select name="status" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">-- Dhammaan --</option>
+                <option value="Pending" selected="@(ViewBag.Status == "Pending")">Pending</option>
+                <option value="InTransit" selected="@(ViewBag.Status == "InTransit")">In Transit</option>
+                <option value="Delivered" selected="@(ViewBag.Status == "Delivered")">Delivered</option>
+                <option value="Cancelled" selected="@(ViewBag.Status == "Cancelled")">Cancelled</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-sm px-4 py-2 rounded-lg">Filter</button>
+    </form>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <table id="reportTable" class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+                <tr class="text-left text-gray-500">
+                    <th class="px-6 py-3 font-medium">Tracking #</th>
+                    <th class="px-6 py-3 font-medium">Customer</th>
+                    <th class="px-6 py-3 font-medium">Origin → Destination</th>
+                    <th class="px-6 py-3 font-medium">Status</th>
+                    <th class="px-6 py-3 font-medium">Created</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="px-6 py-8 text-center text-gray-400">Wax shipment ah lama helin.</td></tr>
+                }
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="px-6 py-3 font-medium text-gray-900">@s.TrackingNumber</td>
+                        <td class="px-6 py-3 text-gray-600">@(s.Customer?.FullName ?? "-")</td>
+                        <td class="px-6 py-3 text-gray-600">@s.Origin → @s.Destination</td>
+                        <td class="px-6 py-3 text-gray-600">@s.Status</td>
+                        <td class="px-6 py-3 text-gray-500">@s.CreatedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script>
+        function exportTableToExcel(tableId, fileName) {
+            const table = document.getElementById(tableId);
+            const wb = XLSX.utils.table_to_book(table, { sheet: "Report" });
+            XLSX.writeFile(wb, fileName + ".xlsx");
+        }
+    </script>
+}

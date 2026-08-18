@@ -1,0 +1,85 @@
+﻿@model List<OCMS2.ViewModels.UserListItemViewModel>
+
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Users";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Users</h1>
+    <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+        <i class="fa-solid fa-plus"></i> Add User
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden p-4">
+    <table id="userTable" class="w-full text-left">
+        <thead class="bg-gray-800 text-white text-sm">
+            <tr>
+                <th class="px-4 py-3">Email</th>
+                <th class="px-4 py-3">Role</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var u in Model)
+            {
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-700">@u.Email</td>
+                    <td class="px-4 py-3">@string.Join(", ", u.Roles)</td>
+                    <td class="px-4 py-3">
+                        @if (u.IsLockedOut)
+                        {
+                            <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Deactivated</span>
+                        }
+                        else
+                        {
+                            <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Active</span>
+                        }
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        <a asp-action="Edit" asp-route-id="@u.Id" class="text-orange-600 hover:underline">Edit</a>
+                        <button type="button" class="text-red-600 hover:underline delete-btn"
+                                data-id="@u.Id" data-name="@u.Email">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#userTable').DataTable({ pageLength: 10, language: { search: "Raadi:" } });
+
+            $('.delete-btn').on('click', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+                Swal.fire({
+                    title: 'Ma hubtaa?', text: `User-ka "${name}" ma rabtaa inaad tirtirto?`,
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonColor: '#f97316', cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Haa, tirtir', cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $('#deleteForm').attr('action', '/User/Delete/' + id).trigger('submit');
+                    }
+                });
+            });
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>Swal.fire({ icon: 'success', title: '@TempData["SuccessMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });</text>
+            }
+        });
+    </script>
+}

@@ -1,0 +1,21 @@
+﻿@model OCMS2.Models.AuditLog
+
+@{
+    ViewData["Title"] = "Audit Log Details";
+}
+
+<div class="max-w-xl">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Audit Log #@Model.AuditLogId</h1>
+
+    <div class="bg-white rounded-xl shadow p-6 space-y-4">
+        <div><span class="text-sm text-gray-500">Timestamp</span><p class="text-lg font-semibold text-gray-800">@Model.Timestamp.ToString("dd MMM yyyy, HH:mm:ss")</p></div>
+        <div><span class="text-sm text-gray-500">User</span><p class="text-lg font-semibold text-gray-800">@(Model.UserEmail ?? "System")</p></div>
+        <div><span class="text-sm text-gray-500">Action</span><p class="text-lg font-semibold text-gray-800">@Model.Action</p></div>
+        <div><span class="text-sm text-gray-500">Entity</span><p class="text-lg font-semibold text-gray-800">@Model.EntityName @(Model.EntityId != null ? $"(#{Model.EntityId})" : "")</p></div>
+        <div><span class="text-sm text-gray-500">Details</span><p class="text-gray-700">@(Model.Details ?? "Ma jiro faahfaahin dheeraad ah")</p></div>
+
+        <div class="pt-4">
+            <a asp-action="Index" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">Back</a>
+        </div>
+    </div>
+</div>

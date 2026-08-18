@@ -1,0 +1,193 @@
+﻿@model OCMS2.ViewModels.DashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="max-w-7xl mx-auto">
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Dashboard</h1>
+        <p class="text-sm text-gray-500 mt-1">Guudmarka OCMS</p>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("CargoOfficer"))
+        {
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Total Customers</p>
+                <p class="text-2xl font-semibold text-gray-900 mt-1">@Model.TotalCustomers</p>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Total Shipments</p>
+                <p class="text-2xl font-semibold text-gray-900 mt-1">@Model.TotalShipments</p>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Pending</p>
+                <p class="text-2xl font-semibold text-amber-600 mt-1">@Model.PendingShipments</p>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Delivered</p>
+                <p class="text-2xl font-semibold text-green-600 mt-1">@Model.DeliveredShipments</p>
+            </div>
+        }
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Cashier"))
+        {
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Total Revenue</p>
+                <p class="text-2xl font-semibold text-orange-600 mt-1">$@Model.TotalRevenue.ToString("N2")</p>
+            </div>
+        }
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Driver"))
+        {
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Pending Deliveries</p>
+                <p class="text-2xl font-semibold text-blue-600 mt-1">@Model.PendingDeliveries</p>
+            </div>
+        }
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Cancelled</p>
+                <p class="text-2xl font-semibold text-red-600 mt-1">@Model.CancelledShipments</p>
+            </div>
+        }
+    </div>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        <!-- CHARTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Shipment Status</h3>
+                <div class="relative h-56">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Revenue Trend</h3>
+                <div class="relative h-56">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">Monthly Shipments</h3>
+            <div class="relative h-48">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- WIDGETS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3 border-b border-gray-100"><h3 class="text-sm font-semibold text-gray-700">Latest Shipments</h3></div>
+                <div class="divide-y divide-gray-100">
+                    @if (!Model.LatestShipments.Any())
+                    {
+                        <div class="px-5 py-4 text-sm text-gray-400">Weli lama abuurin shipment.</div>
+                    }
+                    @foreach (var s in Model.LatestShipments)
+                    {
+                        <div class="px-5 py-3 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">@s.TrackingNumber</p>
+                                <p class="text-xs text-gray-500">@s.Customer?.FullName</p>
+                            </div>
+                            <span class="text-xs text-gray-500">@s.Status</span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3 border-b border-gray-100"><h3 class="text-sm font-semibold text-gray-700">Latest Payments</h3></div>
+                <div class="divide-y divide-gray-100">
+                    @if (!Model.LatestPayments.Any())
+                    {
+                        <div class="px-5 py-4 text-sm text-gray-400">Weli lama abuurin payment.</div>
+                    }
+                    @foreach (var p in Model.LatestPayments)
+                    {
+                        <div class="px-5 py-3 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">@p.Shipment?.TrackingNumber</p>
+                                <p class="text-xs text-gray-500">@p.Method</p>
+                            </div>
+                            <span class="text-sm font-medium text-green-600">$@p.Amount.ToString("N2")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+                <text>
+                // Shipment Status — Doughnut Chart
+                new Chart(document.getElementById('statusChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: [@Html.Raw(string.Join(",", Model.ShipmentStatusBreakdown.Keys.Select(k => $"'{k}'")))],
+                        datasets: [{
+                            data: [@string.Join(",", Model.ShipmentStatusBreakdown.Values)],
+                            backgroundColor: ['#f59e0b', '#3b82f6', '#22c55e', '#ef4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                // Revenue Trend — Line Chart
+                new Chart(document.getElementById('revenueChart'), {
+                    type: 'line',
+                    data: {
+                        labels: [@Html.Raw(string.Join(",", Model.MonthlyRevenue.Keys.Select(k => $"'{k}'")))],
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: [@string.Join(",", Model.MonthlyRevenue.Values)],
+                            borderColor: '#f97316',
+                            backgroundColor: 'rgba(249,115,22,0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                // Monthly Shipments — Bar Chart
+                new Chart(document.getElementById('monthlyChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: [@Html.Raw(string.Join(",", Model.MonthlyShipments.Keys.Select(k => $"'{k}'")))],
+                        datasets: [{
+                            label: 'Shipments',
+                            data: [@string.Join(",", Model.MonthlyShipments.Values)],
+                            backgroundColor: '#3b82f6'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+                </text>
+        }
+    </script>
+}

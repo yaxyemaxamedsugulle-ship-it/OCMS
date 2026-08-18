@@ -1,0 +1,113 @@
+﻿@model List<OCMS2.Models.Delivery>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Deliveries";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Deliveries</h1>
+    <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+        <i class="fa-solid fa-plus"></i> Add Delivery
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden p-4">
+    <table id="deliveryTable" class="w-full text-left">
+        <thead class="bg-gray-800 text-white text-sm">
+            <tr>
+                <th class="px-4 py-3">Tracking No.</th>
+                <th class="px-4 py-3">Driver</th>
+                <th class="px-4 py-3">Vehicle</th>
+                <th class="px-4 py-3">Scheduled</th>
+                <th class="px-4 py-3">Receiver</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var d in Model)
+            {
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-700">@(d.Shipment?.TrackingNumber ?? "—")</td>
+                    <td class="px-4 py-3">@(d.Driver?.FullName ?? "—")</td>
+                    <td class="px-4 py-3">@(d.Vehicle?.PlateNumber ?? "—")</td>
+                    <td class="px-4 py-3">@d.ScheduledDate.ToString("dd MMM yyyy")</td>
+                    <td class="px-4 py-3">@(d.ReceiverName ?? "—")</td>
+                    <td class="px-4 py-3">
+                        @{
+                            var badge = d.Status switch
+                            {
+                                OCMS2.Models.DeliveryStatus.Scheduled => "bg-gray-100 text-gray-700",
+                                OCMS2.Models.DeliveryStatus.OutForDelivery => "bg-blue-100 text-blue-700",
+                                OCMS2.Models.DeliveryStatus.Delivered => "bg-green-100 text-green-700",
+                                OCMS2.Models.DeliveryStatus.Failed => "bg-red-100 text-red-700",
+                                _ => "bg-gray-100 text-gray-700"
+                            };
+                        }
+                        <span class="px-3 py-1 rounded-full text-xs font-medium @badge">@d.Status</span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        <a asp-action="Details" asp-route-id="@d.DeliveryId" class="text-blue-600 hover:underline">View</a>
+                        <a asp-action="Edit" asp-route-id="@d.DeliveryId" class="text-orange-600 hover:underline">Edit</a>
+                        <button type="button" class="text-red-600 hover:underline delete-btn"
+                                data-id="@d.DeliveryId" data-name="@(d.Shipment?.TrackingNumber ?? "Delivery")">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#deliveryTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                language: { search: "Raadi:", paginate: { next: "Xiga", previous: "Hore" } }
+            });
+
+            $('.delete-btn').on('click', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                Swal.fire({
+                    title: 'Ma hubtaa?',
+                    text: `Delivery-ga "${name}" ma rabtaa inaad tirtirto?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#f97316',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Haa, tirtir',
+                    cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = $('#deleteForm');
+                        form.attr('action', '/Delivery/Delete/' + id);
+                        form.trigger('submit');
+                    }
+                });
+            });
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({ icon: 'success', title: '@TempData["SuccessMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                    </text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({ icon: 'error', title: '@TempData["ErrorMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                    </text>
+            }
+        });
+    </script>
+}

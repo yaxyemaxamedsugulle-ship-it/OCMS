@@ -1,0 +1,56 @@
+﻿@model OCMS2.ViewModels.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Edit Payment";
+}
+
+<div class="max-w-xl">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Edit Payment</h1>
+
+    <div class="bg-white rounded-xl shadow p-6">
+        <form asp-action="Edit" asp-route-id="@Model.PaymentId" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="PaymentId" />
+            <div asp-validation-summary="ModelOnly" class="text-red-600 text-sm mb-4"></div>
+
+            <div class="mb-4">
+                <label asp-for="ShipmentId" class="block text-sm font-medium text-gray-700 mb-1">Shipment</label>
+                <select asp-for="ShipmentId" asp-items="ViewBag.Shipments" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400"></select>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Amount" class="block text-sm font-medium text-gray-700 mb-1">Amount ($)</label>
+                <input asp-for="Amount" type="number" step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                <span asp-validation-for="Amount" class="text-red-500 text-xs"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Method" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <select asp-for="Method" asp-items="Html.GetEnumSelectList<OCMS2.Models.PaymentMethod>()"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400"></select>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="PaidAt" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <input asp-for="PaidAt" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            </div>
+
+            <div class="mb-6">
+                <label asp-for="Status" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<OCMS2.Models.PaymentStatus>()"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400"></select>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <a asp-action="Index" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">Cancel</a>
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow">Update</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,62 @@
+﻿@model OCMS2.Models.Shipment
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Tracking Result";
+}
+
+<div class="max-w-2xl mx-auto px-4 py-8">
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
+        <div class="flex items-center justify-between mb-2">
+            <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wide">Tracking Number</p>
+                <p class="text-lg font-semibold text-gray-900">@Model.TrackingNumber</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+                @Model.Status
+            </span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-100">
+            <div>
+                <p class="text-xs text-gray-500">Origin</p>
+                <p class="text-sm font-medium text-gray-800">@Model.Origin</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">Destination</p>
+                <p class="text-sm font-medium text-gray-800">@Model.Destination</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">Tracking Timeline</h2>
+
+    <div class="relative pl-6 border-l-2 border-gray-200 space-y-6">
+        @if (Model.TrackingHistories != null && Model.TrackingHistories.Any())
+        {
+            foreach (var t in Model.TrackingHistories.OrderByDescending(x => x.Timestamp))
+            {
+                <div class="relative">
+                    <span class="absolute -left-[29px] top-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-white"></span>
+                    <p class="text-sm font-semibold text-gray-900">@t.Status</p>
+                    @if (!string.IsNullOrEmpty(t.Location))
+                    {
+                        <p class="text-sm text-gray-600">@t.Location</p>
+                    }
+                    @if (!string.IsNullOrEmpty(t.Remarks))
+                    {
+                        <p class="text-xs text-gray-500 mt-0.5">@t.Remarks</p>
+                    }
+                    <p class="text-xs text-gray-400 mt-1">@t.Timestamp.ToString("dd MMM yyyy, HH:mm")</p>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-sm text-gray-500">Weli lama diiwaan gelin wax tracking update ah.</p>
+        }
+    </div>
+
+    <div class="mt-8">
+        <a asp-action="Index" class="text-sm text-orange-600 hover:text-orange-700 font-medium">← Track shipment kale</a>
+    </div>
+</div>

@@ -1,0 +1,112 @@
+﻿@model List<OCMS2.Models.Driver>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Drivers";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Drivers</h1>
+    <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+        <i class="fa-solid fa-plus"></i> Add Driver
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden p-4">
+    <table id="driverTable" class="w-full text-left">
+        <thead class="bg-gray-800 text-white text-sm">
+            <tr>
+                <th class="px-4 py-3">Full Name</th>
+                <th class="px-4 py-3">Phone</th>
+                <th class="px-4 py-3">License No.</th>
+                <th class="px-4 py-3">License Expiry</th>
+                <th class="px-4 py-3">Vehicle</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var d in Model)
+            {
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-700">@d.FullName</td>
+                    <td class="px-4 py-3">@d.PhoneNumber</td>
+                    <td class="px-4 py-3">@d.LicenseNumber</td>
+                    <td class="px-4 py-3 @(d.LicenseExpiryDate < DateTime.Now ? "text-red-600 font-semibold" : "text-gray-600")">
+                        @d.LicenseExpiryDate.ToString("dd MMM yyyy")
+                    </td>
+                    <td class="px-4 py-3">@(d.Vehicle?.PlateNumber ?? "—")</td>
+                    <td class="px-4 py-3">
+                        @{
+                            var badge = d.Status switch
+                            {
+                                OCMS2.Models.DriverStatus.Available => "bg-green-100 text-green-700",
+                                OCMS2.Models.DriverStatus.OnDelivery => "bg-blue-100 text-blue-700",
+                                OCMS2.Models.DriverStatus.OffDuty => "bg-gray-100 text-gray-700",
+                                _ => "bg-gray-100 text-gray-700"
+                            };
+                        }
+                        <span class="px-3 py-1 rounded-full text-xs font-medium @badge">@d.Status</span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        <a asp-action="Details" asp-route-id="@d.DriverId" class="text-blue-600 hover:underline">View</a>
+                        <a asp-action="Edit" asp-route-id="@d.DriverId" class="text-orange-600 hover:underline">Edit</a>
+                        <button type="button" class="text-red-600 hover:underline delete-btn"
+                                data-id="@d.DriverId" data-name="@d.FullName">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#driverTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                language: { search: "Raadi:", paginate: { next: "Xiga", previous: "Hore" } }
+            });
+
+            $('.delete-btn').on('click', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                Swal.fire({
+                    title: 'Ma hubtaa?',
+                    text: `Driver-ka "${name}" ma rabtaa inaad tirtirto?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#f97316',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Haa, tirtir',
+                    cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = $('#deleteForm');
+                        form.attr('action', '/Driver/Delete/' + id);
+                        form.trigger('submit');
+                    }
+                });
+            });
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <text>
+                Swal.fire({ icon: 'success', title: '@TempData["SuccessMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                </text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <text>
+                Swal.fire({ icon: 'error', title: '@TempData["ErrorMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                </text>
+            }
+        });
+    </script>
+}

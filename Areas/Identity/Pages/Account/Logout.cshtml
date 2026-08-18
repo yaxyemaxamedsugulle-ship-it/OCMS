@@ -1,0 +1,32 @@
+@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Log out";
+}
+<div class="min-h-[80vh] flex items-center justify-center px-4">
+    <div class="w-full max-w-md text-center">
+        <div class="w-14 h-14 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20 mx-auto mb-5">
+            <i class="fa-solid fa-right-from-bracket text-white text-2xl"></i>
+        </div>
+        @{
+            if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <h1 class="text-2xl font-bold text-slate-900 mb-2">Log out?</h1>
+                <p class="text-sm text-slate-500 mb-6">Waxaad ka baxaysaa account-kaaga OCMS.</p>
+                <form asp-page="./Logout" method="post">
+                    <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-lg transition">
+                        Click here to Log out
+                    </button>
+                </form>
+            }
+            else
+            {
+                <h1 class="text-2xl font-bold text-slate-900 mb-2">Logged out</h1>
+                <p class="text-sm text-slate-500 mb-6">Si guul leh ayaad uga baxday account-kaaga OCMS.</p>
+                <a asp-page="/Account/Login" class="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+                    Log in mar kale
+                </a>
+            }
+        }
+    </div>
+</div>

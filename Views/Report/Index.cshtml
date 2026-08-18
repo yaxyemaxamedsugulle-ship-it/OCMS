@@ -1,0 +1,29 @@
+﻿@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Reports";
+}
+
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Reports</h1>
+        <p class="text-sm text-gray-500 mt-1">Dooro nooca report-ka aad rabto</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a asp-action="Customers" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 hover:shadow-md transition">
+            <i class="fa-solid fa-users text-orange-500 text-2xl mb-3"></i>
+            <h3 class="text-sm font-semibold text-gray-900">Customer Report</h3>
+            <p class="text-xs text-gray-500 mt-1">Liiska macaamiisha</p>
+        </a>
+        <a asp-action="Shipments" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 hover:shadow-md transition">
+            <i class="fa-solid fa-truck-fast text-orange-500 text-2xl mb-3"></i>
+            <h3 class="text-sm font-semibold text-gray-900">Shipment Report</h3>
+            <p class="text-xs text-gray-500 mt-1">Liiska shipments-ka</p>
+        </a>
+        <a asp-action="Revenue" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 hover:shadow-md transition">
+            <i class="fa-solid fa-chart-line text-orange-500 text-2xl mb-3"></i>
+            <h3 class="text-sm font-semibold text-gray-900">Revenue Report</h3>
+            <p class="text-xs text-gray-500 mt-1">Dakhliga bil kasta</p>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,26 @@
+﻿@model OCMS2.Models.Delivery
+
+@{
+    ViewData["Title"] = "Delivery Details";
+}
+
+<div class="max-w-xl">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Delivery Details</h1>
+
+    <div class="bg-white rounded-xl shadow p-6 space-y-4">
+        <div><span class="text-sm text-gray-500">Tracking Number</span><p class="text-lg font-semibold text-gray-800">@(Model.Shipment?.TrackingNumber ?? "—")</p></div>
+        <div><span class="text-sm text-gray-500">Driver</span><p class="text-lg font-semibold text-gray-800">@(Model.Driver?.FullName ?? "—")</p></div>
+        <div><span class="text-sm text-gray-500">Vehicle</span><p class="text-lg font-semibold text-gray-800">@(Model.Vehicle?.PlateNumber ?? "—")</p></div>
+        <div><span class="text-sm text-gray-500">Route</span><p class="text-lg font-semibold text-gray-800">@(Model.Route != null ? $"{Model.Route.Origin} → {Model.Route.Destination}" : "—")</p></div>
+        <div><span class="text-sm text-gray-500">Scheduled Date</span><p class="text-lg font-semibold text-gray-800">@Model.ScheduledDate.ToString("dd MMM yyyy")</p></div>
+        <div><span class="text-sm text-gray-500">Delivered Date</span><p class="text-lg font-semibold text-gray-800">@(Model.DeliveredDate?.ToString("dd MMM yyyy") ?? "—")</p></div>
+        <div><span class="text-sm text-gray-500">Receiver</span><p class="text-lg font-semibold text-gray-800">@(Model.ReceiverName ?? "—")</p></div>
+        <div><span class="text-sm text-gray-500">Signature Confirmed</span><p class="text-lg font-semibold text-gray-800">@(Model.SignatureConfirmed ? "Haa" : "Maya")</p></div>
+        <div><span class="text-sm text-gray-500">Status</span><p class="text-lg font-semibold text-gray-800">@Model.Status</p></div>
+
+        <div class="pt-4 flex gap-3">
+            <a asp-action="Edit" asp-route-id="@Model.DeliveryId" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">Edit</a>
+            <a asp-action="Index" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">Back</a>
+        </div>
+    </div>
+</div>

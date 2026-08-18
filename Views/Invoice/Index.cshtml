@@ -1,0 +1,93 @@
+﻿@model List<OCMS2.Models.Invoice>
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Invoices";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Invoices</h1>
+    <a asp-action="Create" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition">
+        <i class="fa-solid fa-plus"></i> Add Invoice
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden p-4">
+    <table id="invoiceTable" class="w-full text-left">
+        <thead class="bg-gray-800 text-white text-sm">
+            <tr>
+                <th class="px-4 py-3">Invoice #</th>
+                <th class="px-4 py-3">Tracking No.</th>
+                <th class="px-4 py-3">Amount</th>
+                <th class="px-4 py-3">Issued Date</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var i in Model)
+            {
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-700">@i.InvoiceNumber</td>
+                    <td class="px-4 py-3">@(i.Payment?.Shipment?.TrackingNumber ?? "—")</td>
+                    <td class="px-4 py-3">$@(i.Payment?.Amount.ToString("N2") ?? "0.00")</td>
+                    <td class="px-4 py-3">@i.IssuedDate.ToString("dd MMM yyyy")</td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        <a asp-action="Details" asp-route-id="@i.InvoiceId" class="text-blue-600 hover:underline">View</a>
+                        <button type="button" class="text-red-600 hover:underline delete-btn"
+                                data-id="@i.InvoiceId" data-name="@i.InvoiceNumber">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#invoiceTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                order: [[3, 'desc']],
+                language: { search: "Raadi:", paginate: { next: "Xiga", previous: "Hore" } }
+            });
+
+            $('.delete-btn').on('click', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                Swal.fire({
+                    title: 'Ma hubtaa?',
+                    text: `Invoice-ka "${name}" ma rabtaa inaad tirtirto?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#f97316',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Haa, tirtir',
+                    cancelButtonText: 'Maya'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = $('#deleteForm');
+                        form.attr('action', '/Invoice/Delete/' + id);
+                        form.trigger('submit');
+                    }
+                });
+            });
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>Swal.fire({ icon: 'success', title: '@TempData["SuccessMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });</text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                    <text>Swal.fire({ icon: 'error', title: '@TempData["ErrorMessage"]', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });</text>
+            }
+        });
+    </script>
+}
